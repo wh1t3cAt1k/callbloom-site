@@ -1,7 +1,7 @@
 # Callbloom site
 
 Callbloom's public pages: a short landing page and the privacy policy that
-Google Play asks for, in every language the app speaks. It's plain HTML and
+Google Play and the App Store ask for, in every language the app speaks. It's plain HTML and
 CSS, with no build step and no trackers, published with GitHub Pages.
 
 | Page                    | Address                              |
@@ -31,12 +31,15 @@ The contact address on every policy page is support@callbloom.app, which
 forwards to the developer.
 
 In Play Console, the English address goes in App content → Privacy policy,
-and the Data safety form must match the policy.
+and the Data safety form must match the policy. App Store Connect needs the
+same address and its own answers: see "App Store: the App Privacy answers"
+below.
 
 ## Changing the policy
 
 Change the policy before an app version that reads, keeps or sends anything
-new goes out, and change Play Console's Data safety form with it.
+new goes out, on either phone, and change Play Console's Data safety form
+and App Store Connect's App Privacy answers with it.
 
 - Change all six pages, so every language says the same thing.
 - Put the new date in each page's effective date line.
