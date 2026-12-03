@@ -44,3 +44,114 @@ new goes out, and change Play Console's Data safety form with it.
   one-letter prepositions (в, к, с, у, о) and after во, ко and со. French
   pages put a narrow no-break space before ? ! ; and inside « », and a
   no-break space before :.
+
+## Before the first iPhone release
+
+The policy already covers Callbloom for iPhone, from the App Store. Its
+iPhone sentences describe the App Store build, not the app as it runs in
+Expo Go today. Before that build goes out, check it against each one below
+and make the build choices that follow. If the build turns out different,
+change the policy first, in all six pages.
+
+What the policy says about the iPhone, and where that comes from in the
+app's code:
+
+- **Picking a contact** uses the iPhone's own picker, through expo-contacts'
+  `presentContactPickerAsync` (`src/contacts/create-contact-picker.ios.ts`).
+  It needs no permission. It hands over the whole card of the contact you
+  pick, except its notes, and the app uses only the name, numbers and photo.
+- **Contact photos:** expo-contacts saves the picked contact's photo, full
+  size and small, in the app's cache (`Library/Caches/Contacts`). Nothing
+  deletes them, Erase everything included, and the policy says so. If the
+  app starts deleting them, that sentence can go.
+- **Keeping numbers up to date** asks for Contacts access and reads only the
+  added people's contacts, by their identifiers
+  (`create-contact-reader.ios.ts`). If you share only some contacts (iOS 18
+  and later), the others read as gone, and their numbers stay as they are.
+- **Messengers** are found with `canOpenURL`, which iOS answers only for the
+  schemes in app.json's `ios.infoPlist.LSApplicationQueriesSchemes`
+  (`create-messenger-launcher.ios.ts`).
+- **Saved data** is expo-sqlite's `saved-data.db`, in `Documents/SQLite`
+  inside the app's own container. iCloud Backup and computer backups include
+  it. Deleting the app removes it; offloading the app keeps it.
+- **The update check** sends `Expo-Platform: ios`, the `EAS-Client-ID`, and
+  after a failed start `Expo-Fatal-Error`, as on Android. The ID is kept in
+  the app's UserDefaults, so a restored backup brings it back and deleting
+  the app resets it.
+- **Premium** comes from the App Store through StoreKit, with the same
+  expo-iap calls the Android file makes: the price, the purchases you own,
+  buying, restoring, and `finishTransaction` once a purchase arrives.
+- **Reminders** are local notifications that the iPhone schedules itself.
+- **Crash reports and usage numbers** reach App Store Connect from Apple,
+  only from people who turned on Share With App Developers.
+- **The app's own texts:** the Erase everything sheet says "A copy in your
+  phone's Google backup is replaced at its next backup." The iPhone needs
+  its own line about iCloud backups.
+
+Build choices the policy assumes:
+
+1. **Premium on the phone only.** `create-purchases.ios.ts`, an Expo Go
+   stand-in today, becomes the same lines as `create-purchases.android.ts`.
+   No `verifyPurchase` or `verifyPurchaseWithProvider` (IAPKit would send the
+   purchase to kit.openiap.dev), no `appAccountToken`, and expo-iap's Onside
+   module stays off.
+2. **Over-the-air updates:** the same decision as for the Play build. Kept,
+   the App Privacy answers below stand. Switched off, the update-check
+   paragraph comes out of every page and the answer becomes "No data
+   collected".
+3. **No push notifications:** expo-notifications' `enableRemoteNotifications`
+   set to `false` in app.json, so the build has no push entitlement. The app
+   never asks for a push token either way.
+4. **The saved data stays private and stays in backups:** no
+   `UIFileSharingEnabled` or `LSSupportsOpeningDocumentsInPlace`, which would
+   show it in the Files app and Finder, and nothing marks it
+   `isExcludedFromBackup`.
+5. **No iCloud capability** (iCloud Drive, CloudKit, iCloud key-value
+   storage), so only the phone's own backup copies the data.
+6. **No analytics, advertising or tracking libraries,** and no App Tracking
+   Transparency prompt.
+
+## App Store: the App Privacy answers
+
+In App Store Connect, the English address goes in App Privacy → Privacy
+Policy URL, and these answers must match the policy. They're reasoned as the
+Play Data safety answers were. Apple counts data as collected only when it
+leaves the phone and the developer or a partner keeps it longer than the
+request needs ([App privacy details](https://developer.apple.com/app-store/app-privacy-details/)),
+so everything kept on the phone, contacts included, is left out. Expo is
+the partner here, and its own advice is in
+[store privacy declarations](https://docs.expo.dev/eas-update/store-privacy-declarations/).
+
+- **Do you or your third-party partners collect data from this app?** Yes,
+  only because of the update check.
+- **Data types:** tick only these two.
+
+| Data type                | Purposes                     | Linked to the user | Used for tracking |
+| ------------------------ | ---------------------------- | ------------------ | ----------------- |
+| Identifiers → Device ID  | App Functionality, Analytics | No                 | No                |
+| Diagnostics → Crash Data | App Functionality            | No                 | No                |
+
+- **Device ID** is the random `EAS-Client-ID`. Expo uses it to deliver
+  updates and to count installations per version, which the developer sees.
+- **Crash Data** is the error message after a new version failed to start.
+  Expo deletes it after three days. Apple lists "minimize app crashes" under
+  App Functionality, as Expo advises.
+- **The IP address:** Expo keeps it with each request. Apple says to declare
+  an IP address by what it's used for; it isn't used for location or
+  anything else, so these two rows cover it.
+- **Not linked:** the ID is random, made on the phone, and the developer has
+  no account or other data to tie it to. Apple counts "personal data" under
+  privacy laws as linked, and in the EU an ID with an IP address could be
+  read that way. Answering Linked would only move the two rows under "Data
+  Linked to You".
+- **Leave everything else unticked.** Contacts, Contact Info and User
+  Content stay on the phone. Purchases and Financial Info: the App Store
+  takes the payment outside the app, and Apple doesn't ask developers to
+  declare what Apple itself collects; the app keeps only whether Premium is
+  yours, on the phone. Usage Data and other Diagnostics: App Store Connect's
+  crash reports and usage numbers come from Apple, not from the app.
+- **Tracking:** no.
+
+The App Store page will then show "Data Not Linked to You: Identifiers,
+Diagnostics". If updates are switched off in the App Store build, answer No
+to the first question, and the page shows "Data Not Collected".
