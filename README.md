@@ -19,39 +19,14 @@ addresses (`src/settings-screen/privacy-policy-link.ts` in the app's
 repository). So the folder names must not change, and a new app language
 needs its own folder here before the app ships it.
 
-## Publishing it the first time
+## Publishing
 
-The pages say `CONTACT_EMAIL` wherever the contact address goes. Publish
-only once the app's own address exists.
+GitHub Pages serves the `main` branch from its root, so pushing to `main`
+publishes. The contact address on every policy page is
+support@callbloom.app, which forwards to the developer.
 
-1. Put the address in every page, in place of the placeholder:
-
-    ```sh
-    grep -rl CONTACT_EMAIL index.html privacy | xargs sed -i '' 's/CONTACT_EMAIL/the-address@example.com/g'
-    grep -r CONTACT_EMAIL index.html privacy
-    ```
-
-    The second command should print nothing.
-
-2. Commit that change.
-3. Create the public repository and push to it:
-
-    ```sh
-    gh repo create wh1t3cAt1k/callbloom-site --public --source . --push
-    ```
-
-4. Turn on GitHub Pages, serving the `main` branch from its root:
-
-    ```sh
-    gh api -X POST repos/wh1t3cAt1k/callbloom-site/pages -f 'source[branch]=main' -f 'source[path]=/'
-    ```
-
-    Or, on GitHub: Settings → Pages → Deploy from a branch → `main`, `/ (root)`.
-
-5. After a minute or two, open each address in the table above, and check
-   that the contact link opens a new email to the right address.
-6. In Play Console, paste the English address into App content → Privacy
-   policy, and fill in the Data safety form to match the policy.
+In Play Console, the English address goes in App content → Privacy policy,
+and the Data safety form must match the policy.
 
 ## Changing the policy
 
