@@ -141,6 +141,10 @@ main li + li {
     margin-top: 0.4rem;
 }
 
+main li > ul {
+    margin: 0.4rem 0 0;
+}
+
 .languages li + li {
     margin-top: 0;
 }
