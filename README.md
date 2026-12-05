@@ -102,13 +102,13 @@ Build choices the policy assumes:
    No `verifyPurchase` or `verifyPurchaseWithProvider` (IAPKit would send the
    purchase to kit.openiap.dev), no `appAccountToken`, and expo-iap's Onside
    module stays off.
-2. **Over-the-air updates:** the same decision as for the Play build. Kept,
-   the App Privacy answers below stand. Switched off, the update-check
-   paragraph comes out of every page and the answer becomes "No data
-   collected".
+2. **Over-the-air updates stay** in the store builds on both phones (owner,
+   2026-12-05), so the update-check paragraph and the App Privacy answers
+   below stand. If that ever changes, the paragraph comes out of every page
+   and the answer becomes "No data collected".
 3. **No push notifications:** expo-notifications' `enableRemoteNotifications`
-   set to `false` in app.json, so the build has no push entitlement. The app
-   never asks for a push token either way.
+   is `false` in app.json since 5 December 2026, so the build has no push
+   entitlement. The app never asks for a push token either way.
 4. **The saved data stays private and stays in backups:** no
    `UIFileSharingEnabled` or `LSSupportsOpeningDocumentsInPlace`, which would
    show it in the Files app and Finder, and nothing marks it
@@ -166,5 +166,4 @@ the partner here, and its own advice is in
 - **Tracking:** no.
 
 The App Store page will then show "Data Not Linked to You: Identifiers,
-Diagnostics". If updates are switched off in the App Store build, answer No
-to the first question, and the page shows "Data Not Collected".
+Diagnostics".
