@@ -88,8 +88,12 @@ app's code:
 - **Crash reports and usage numbers** reach App Store Connect from Apple,
   only from people who turned on Share With App Developers.
 - **The app's own texts:** the Erase everything sheet says "A copy in your
-  phone's Google backup is replaced at its next backup." The iPhone needs
-  its own line about iCloud backups.
+  phone's backup is replaced at its next backup.", which is true on both
+  phones.
+- **iPad:** app.json sets `ios.supportsTablet` to `false`, but an iPad still
+  installs an iPhone-only app from the App Store and runs it in an
+  iPhone-sized window. So the policy says that what it says about the iPhone
+  applies to an iPad too, and names iPadOS 18 next to iOS 18.
 
 Build choices the policy assumes:
 
@@ -113,6 +117,12 @@ Build choices the policy assumes:
    storage), so only the phone's own backup copies the data.
 6. **No analytics, advertising or tracking libraries,** and no App Tracking
    Transparency prompt.
+7. **Not offered on Macs or Apple Vision Pro.** Apple offers iPhone apps on
+   Macs with Apple silicon and on Apple Vision Pro by default. Turn both off
+   in App Store Connect → Pricing and Availability
+   ([Apple's help](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-macs-with-apple-silicon)).
+   The policy doesn't cover them. On a Mac, for example, iCloud Backup
+   doesn't apply, so the backup section would be wrong there.
 
 ## App Store: the App Privacy answers
 
