@@ -49,8 +49,8 @@ and App Store Connect's App Privacy answers with it.
   no-break space before :. These are the rules the app's
   `solution/translations-consistency.test.ts` checks. Write the characters
   themselves (U+00A0 and U+202F), as the app's translations do, not
-  entities. `node scripts/check-typography.ts` checks these rules, and so
-  does every pull request.
+  entities. A check enforces these rules: `node scripts/check-typography.ts`
+  lists anything to fix.
 - Leave the phone's backup to Google and Apple (owner, 2026-12-06): they
   make it, under the person's own account and their own policies, and the
   developer never receives it. Mention it only where a promise would
