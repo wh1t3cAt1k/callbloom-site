@@ -46,15 +46,20 @@ and App Store Connect's App Privacy answers with it.
 - Russian pages keep the app's typography: a no-break space after the
   one-letter prepositions (в, к, с, у, о) and after во, ко and со. French
   pages put a narrow no-break space before ? ! ; and inside « », and a
-  no-break space before :.
+  no-break space before :. Write the characters themselves (U+00A0 and
+  U+202F), as the app's translations do, not entities.
+- Say no more about the phone's backup than the policy does now: that what
+  you put into Callbloom stays on your phone and in its own backup, and that
+  the backup may hold a copy of what you erased until its next backup.
+  Google and Apple make the backup, under the person's own account and their
+  own policies, and the developer never receives it (owner, 2026-12-06).
 
 ## Before the first iPhone release
 
 The policy already covers Callbloom for iPhone, from the App Store. Its
-iPhone sentences describe the App Store build, not the app as it runs in
-Expo Go today. Before that build goes out, check it against each one below
-and make the build choices that follow. If the build turns out different,
-change the policy first, in all six pages.
+iPhone sentences describe the App Store build. Before that build goes out,
+check it against each one below and keep the build choices that follow. If
+the build turns out different, change the policy first, in all six pages.
 
 What the policy says about the iPhone, and where that comes from in the
 app's code:
@@ -63,14 +68,24 @@ app's code:
   `presentContactPickerAsync` (`src/contacts/create-contact-picker.ios.ts`).
   It needs no permission. It hands over the whole card of the contact you
   pick, except its notes, and the app uses only the name, numbers and photo.
-- **Contact photos:** expo-contacts saves the picked contact's photo, full
-  size and small, in the app's cache (`Library/Caches/Contacts`). Nothing
-  deletes them, Erase everything included, and the policy says so. If the
-  app starts deleting them, that sentence can go.
-- **Keeping numbers up to date** asks for Contacts access and reads only the
-  added people's contacts, by their identifiers
+- **Contact photos:** the app keeps each person's contact photo cut square
+  and shrunk to a 256-pixel JPEG, as text inside its saved data
+  (`src/contacts/shrunk-photo.ts`). So erasing that person, or everything,
+  deletes it with the rest, and Home shows it from there, with React
+  Native's own `Image`, which writes no copy of its own. On the way,
+  expo-contacts writes the contact's photo into the app's cache
+  (`Library/Caches/Contacts`): full size and small when you pick someone,
+  small when the app reads a contact again. The shrinking writes its result
+  into `Library/Caches/ImageManipulator`, on Android too. The app deletes
+  each of these files as soon as it's done with them
+  (`take-cached-photo.ts`, `delete-cached-file.ts`), and erasing, one person
+  or everything, deletes both folders (`delete-cached-photos.ts`), which
+  also clears what earlier versions left there.
+- **Keeping numbers and photos up to date** asks for Contacts access and
+  reads only the added people's contacts, by their identifiers
   (`create-contact-reader.ios.ts`). If you share only some contacts (iOS 18
-  and later), the others read as gone, and their numbers stay as they are.
+  and later), the others read as gone, and their numbers and photos stay as
+  they are.
 - **Messengers** are found with `canOpenURL`, which iOS answers only for the
   schemes in app.json's `ios.infoPlist.LSApplicationQueriesSchemes`
   (`create-messenger-launcher.ios.ts`).
@@ -82,8 +97,12 @@ app's code:
   the app's UserDefaults, so a restored backup brings it back and deleting
   the app resets it.
 - **Premium** comes from the App Store through StoreKit, with the same
-  expo-iap calls the Android file makes: the price, the purchases you own,
-  buying, restoring, and `finishTransaction` once a purchase arrives.
+  expo-iap calls as on Android, from one file for both phones
+  (`src/purchases/create-purchases.ts`): the price, the purchases you own,
+  buying, restoring, and `finishTransaction` once a purchase arrives. The
+  App Store never says whether a purchase was finished, so on the iPhone the
+  app finishes Premium again at each check; that still goes only to the
+  store.
 - **Reminders** are local notifications that the iPhone schedules itself.
 - **Crash reports and usage numbers** reach App Store Connect from Apple,
   only from people who turned on Share With App Developers.
@@ -97,11 +116,11 @@ app's code:
 
 Build choices the policy assumes:
 
-1. **Premium on the phone only.** `create-purchases.ios.ts`, an Expo Go
-   stand-in today, becomes the same lines as `create-purchases.android.ts`.
-   No `verifyPurchase` or `verifyPurchaseWithProvider` (IAPKit would send the
-   purchase to kit.openiap.dev), no `appAccountToken`, and expo-iap's Onside
-   module stays off.
+1. **Premium on the phone only.** Since 6 December 2026, one
+   `src/purchases/create-purchases.ts` serves both phones, and it stays that
+   way: no `verifyPurchase` or `verifyPurchaseWithProvider` (IAPKit would
+   send the purchase to kit.openiap.dev), no `appAccountToken`, and
+   expo-iap's Onside module stays off.
 2. **Over-the-air updates stay** in the store builds on both phones (owner,
    2026-12-05), so the update-check paragraph and the App Privacy answers
    below stand. If that ever changes, the paragraph comes out of every page
@@ -121,8 +140,8 @@ Build choices the policy assumes:
    Macs with Apple silicon and on Apple Vision Pro by default. Turn both off
    in App Store Connect → Pricing and Availability
    ([Apple's help](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-macs-with-apple-silicon)).
-   The policy doesn't cover them. On a Mac, for example, iCloud Backup
-   doesn't apply, so the backup section would be wrong there.
+   The policy doesn't cover them: it's written for a phone, with its own
+   settings and its own backup.
 
 ## App Store: the App Privacy answers
 
@@ -158,11 +177,12 @@ the partner here, and its own advice is in
   read that way. Answering Linked would only move the two rows under "Data
   Linked to You".
 - **Leave everything else unticked.** Contacts, Contact Info and User
-  Content stay on the phone. Purchases and Financial Info: the App Store
-  takes the payment outside the app, and Apple doesn't ask developers to
-  declare what Apple itself collects; the app keeps only whether Premium is
-  yours, on the phone. Usage Data and other Diagnostics: App Store Connect's
-  crash reports and usage numbers come from Apple, not from the app.
+  Content, contact photos included, stay on the phone. Purchases and
+  Financial Info: the App Store takes the payment outside the app, and Apple
+  doesn't ask developers to declare what Apple itself collects; the app
+  keeps only whether Premium is yours, on the phone. Usage Data and other
+  Diagnostics: App Store Connect's crash reports and usage numbers come from
+  Apple, not from the app.
 - **Tracking:** no.
 
 The App Store page will then show "Data Not Linked to You: Identifiers,
