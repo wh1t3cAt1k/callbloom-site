@@ -46,20 +46,22 @@ and App Store Connect's App Privacy answers with it.
 - Russian pages keep the app's typography: a no-break space after the
   one-letter prepositions (в, к, с, у, о) and after во, ко and со. French
   pages put a narrow no-break space before ? ! ; and inside « », and a
-  no-break space before :. Write the characters themselves (U+00A0 and
-  U+202F), as the app's translations do, not entities.
-- Say no more about the phone's backup than the policy does now: that what
-  you put into Callbloom stays on your phone and in its own backup, and that
-  the backup may hold a copy of what you erased until its next backup.
-  Google and Apple make the backup, under the person's own account and their
-  own policies, and the developer never receives it (owner, 2026-12-06).
+  no-break space before :. These are the rules the app's
+  `solution/translations-consistency.test.ts` checks. Write the characters
+  themselves (U+00A0 and U+202F), as the app's translations do, not
+  entities.
+- Leave the phone's backup to Google and Apple (owner, 2026-12-06): they
+  make it, under the person's own account and their own policies, and the
+  developer never receives it. Mention it only where a promise would
+  otherwise be untrue, and don't explain where it goes, how it's protected,
+  or how to remove it.
 
 ## Before the first iPhone release
 
-The policy already covers Callbloom for iPhone, from the App Store. Its
-iPhone sentences describe the App Store build. Before that build goes out,
-check it against each one below and keep the build choices that follow. If
-the build turns out different, change the policy first, in all six pages.
+The policy already covers Callbloom for iPhone, from the App Store. Before
+the first App Store build goes out, check it against each iPhone sentence
+below, and keep the build choices that follow. If the build turns out
+different, change the policy first, in all six pages.
 
 What the policy says about the iPhone, and where that comes from in the
 app's code:
@@ -68,19 +70,12 @@ app's code:
   `presentContactPickerAsync` (`src/contacts/create-contact-picker.ios.ts`).
   It needs no permission. It hands over the whole card of the contact you
   pick, except its notes, and the app uses only the name, numbers and photo.
-- **Contact photos:** the app keeps each person's contact photo cut square
-  and shrunk to a 256-pixel JPEG, as text inside its saved data
-  (`src/contacts/shrunk-photo.ts`). So erasing that person, or everything,
-  deletes it with the rest, and Home shows it from there, with React
-  Native's own `Image`, which writes no copy of its own. On the way,
-  expo-contacts writes the contact's photo into the app's cache
-  (`Library/Caches/Contacts`): full size and small when you pick someone,
-  small when the app reads a contact again. The shrinking writes its result
-  into `Library/Caches/ImageManipulator`, on Android too. The app deletes
-  each of these files as soon as it's done with them
-  (`take-cached-photo.ts`, `delete-cached-file.ts`), and erasing, one person
-  or everything, deletes both folders (`delete-cached-photos.ts`), which
-  also clears what earlier versions left there.
+- **Contact photos:** the app keeps a small copy inside its saved data
+  (`src/contacts/shrunk-photo.ts`), so erasing deletes it with the rest.
+  The copies that expo-contacts (`Library/Caches/Contacts`) and the
+  shrinking (`Library/Caches/ImageManipulator`) write into the cache are
+  deleted once used (`src/contacts/take-cached-photo.ts`), and erasing
+  deletes both folders (`src/contacts/delete-cached-photos.ts`).
 - **Keeping numbers and photos up to date** asks for Contacts access and
   reads only the added people's contacts, by their identifiers
   (`create-contact-reader.ios.ts`). If you share only some contacts (iOS 18
@@ -116,11 +111,10 @@ app's code:
 
 Build choices the policy assumes:
 
-1. **Premium on the phone only.** Since 6 December 2026, one
-   `src/purchases/create-purchases.ts` serves both phones, and it stays that
-   way: no `verifyPurchase` or `verifyPurchaseWithProvider` (IAPKit would
-   send the purchase to kit.openiap.dev), no `appAccountToken`, and
-   expo-iap's Onside module stays off.
+1. **Premium on the phone only.** No `verifyPurchase` or
+   `verifyPurchaseWithProvider` (IAPKit would send the purchase to
+   kit.openiap.dev), no `appAccountToken`, and expo-iap's Onside module
+   stays off.
 2. **Over-the-air updates stay** in the store builds on both phones (owner,
    2026-12-05), so the update-check paragraph and the App Privacy answers
    below stand. If that ever changes, the paragraph comes out of every page
@@ -140,8 +134,7 @@ Build choices the policy assumes:
    Macs with Apple silicon and on Apple Vision Pro by default. Turn both off
    in App Store Connect → Pricing and Availability
    ([Apple's help](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-macs-with-apple-silicon)).
-   The policy doesn't cover them: it's written for a phone, with its own
-   settings and its own backup.
+   The policy doesn't cover them.
 
 ## App Store: the App Privacy answers
 
@@ -176,8 +169,8 @@ the partner here, and its own advice is in
   privacy laws as linked, and in the EU an ID with an IP address could be
   read that way. Answering Linked would only move the two rows under "Data
   Linked to You".
-- **Leave everything else unticked.** Contacts, Contact Info and User
-  Content, contact photos included, stay on the phone. Purchases and
+- **Leave everything else unticked.** Contacts, Contact Info, and User
+  Content (contact photos included) stay on the phone. Purchases and
   Financial Info: the App Store takes the payment outside the app, and Apple
   doesn't ask developers to declare what Apple itself collects; the app
   keeps only whether Premium is yours, on the phone. Usage Data and other
