@@ -71,12 +71,7 @@
 <p><strong>The check for a new version.</strong> Each time Callbloom starts, it asks Expo, the service that delivers new versions of the app, whether there’s one to download. The request carries only technical details:</p>
 <ul>
 <li>which version of the app you have, and whether it’s for Android or iPhone;</li>
-<li>a random ID that Callbloom created when it first started. It isn’t based on anything about you or your phone, and isn’t linked to any account. It’s saved with the app’s data, so your phone’s backup keeps it too. It changes:
-<ul>
-<li><strong>Android:</strong> when you clear the app’s storage, or when you reinstall the app and your phone doesn’t restore its data from a backup.</li>
-<li><strong>iPhone:</strong> when you delete the app and install it again.</li>
-</ul>
-</li>
+<li>a random ID that Callbloom created when it first started. It isn’t based on anything about you or your phone, and isn’t linked to any account. It changes when you clear the app’s storage, or delete the app and install it again without getting its data back.</li>
 <li>if a new version ever failed to start, its error message, so that a broken version can be found and withdrawn.</li>
 </ul>
 <p>Like any request over the internet, it also shows Expo your phone’s IP address. The connection is encrypted. Expo uses these details to deliver updates and to count how many installations run each version, under <a href="https://expo.dev/privacy">Expo’s privacy policy</a>.</p>
@@ -95,13 +90,6 @@
 </ul>
 <p>The app asks the store what Premium costs and whether you’ve bought it. After you buy it, the app confirms to the store that it received the purchase, as Google and Apple require. Callbloom sends nothing about your purchase anywhere else, and keeps on your phone only whether Premium is yours.</p>
 
-<h2>Your phone’s backup</h2>
-<p>Your phone can back up apps’ data, so that it isn’t lost when you move to a new phone. Callbloom allows this, so your backup can include the people, talks, answers and settings it keeps. Callbloom’s developer can’t read it. When you erase something in Callbloom, your phone’s next backup replaces the old copy. Where the backup goes, and when it comes back, depends on your phone:</p>
-<ul>
-<li><strong>Android:</strong> if backup is on in your phone’s settings, Android saves apps’ data to your Google Account, where Google stores it under Google’s privacy policy. On recent versions of Android, it’s encrypted with your phone’s screen lock, if you have one. Android brings Callbloom’s data back when you set up a new phone from the backup, and also when you reinstall Callbloom. You can turn backup off in your phone’s settings.</li>
-<li><strong>iPhone:</strong> if iCloud Backup is on, your device saves apps’ data to your iCloud account, where Apple stores it under Apple’s privacy policy. Apple encrypts it, and if you’ve turned on Advanced Data Protection, only your own devices can read it. A backup of your device on a computer includes Callbloom’s data too. Callbloom’s data comes back when you set up a device from the backup, but not when you only reinstall Callbloom. You can leave Callbloom out of iCloud Backup: Settings → your name → iCloud → Storage (or Manage Account Storage) → Backups → your device, then turn Callbloom off.</li>
-</ul>
-
 <h2>Deleting your data</h2>
 <ul>
 <li><strong>Settings → Erase everything</strong> deletes everyone you added, their talks and answers, and your settings, and cancels every reminder. You type a word to confirm it, because it can’t be undone. Callbloom then looks as it did when you first installed it. Premium stays yours: it belongs to your Google account or Apple Account, and the app checks it with the store. The random ID that the check for a new version sends stays the same.</li>
@@ -112,12 +100,7 @@
 <li><strong>iPhone:</strong> choose Delete App, not Offload App. Offloading, which your device can also do by itself for apps you don’t use, keeps the app’s data.</li>
 </ul>
 </li>
-<li><strong>Your phone’s backup</strong> may still hold a copy until the next backup replaces it. To remove it sooner:
-<ul>
-<li><strong>Android:</strong> you can delete your phone’s backup in your Google Account, where your device backups are listed. That deletes the whole backup, not just Callbloom’s part.</li>
-<li><strong>iPhone:</strong> turning Callbloom off in iCloud Backup, as above, removes its data from iCloud. A backup on a computer can be deleted where you manage your device’s backups.</li>
-</ul>
-</li>
+<li><strong>Your phone’s backup</strong> may hold a copy until its next backup.</li>
 </ul>
 <p>There’s no account to close, and nothing to ask the developer to delete, because the developer has none of your data. Expo keeps its records of update checks under its own policy, and deletes error messages after three days.</p>
 

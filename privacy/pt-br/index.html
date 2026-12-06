@@ -71,12 +71,7 @@
 <p><strong>A pergunta sobre uma versão nova.</strong> Toda vez que inicia, o Callbloom pergunta à Expo, o serviço que entrega as versões novas do app, se tem alguma para baixar. O pedido leva só informações técnicas:</p>
 <ul>
 <li>qual versão do app você tem e se é a de Android ou a de iPhone;</li>
-<li>um identificador aleatório que o Callbloom criou quando foi aberto pela primeira vez. Ele não se baseia em nada sobre você ou o seu celular e não está ligado a nenhuma conta. Ele fica salvo com os dados do app, então também vai para o backup do celular. Ele muda:
-<ul>
-<li><strong>Android:</strong> quando você limpa o armazenamento do app, ou quando reinstala o app e o celular não restaura os dados dele de um backup.</li>
-<li><strong>iPhone:</strong> quando você apaga o app e instala de novo.</li>
-</ul>
-</li>
+<li>um identificador aleatório que o Callbloom criou quando foi aberto pela primeira vez. Ele não se baseia em nada sobre você ou o seu celular e não está ligado a nenhuma conta. Ele muda quando você limpa o armazenamento do app, ou quando apaga o app e instala de novo sem recuperar os dados dele.</li>
 <li>se alguma versão nova não tiver conseguido abrir, a mensagem de erro, para que uma versão com defeito possa ser encontrada e retirada.</li>
 </ul>
 <p>Como qualquer pedido pela internet, ele também mostra à Expo o endereço IP do seu celular. A conexão é criptografada. A Expo usa essas informações para entregar as atualizações e contar quantas instalações usam cada versão, de acordo com <a href="https://expo.dev/privacy">a política de privacidade dela</a>.</p>
@@ -95,13 +90,6 @@
 </ul>
 <p>O app pergunta à loja quanto custa o Premium e se você já o comprou. Depois da compra, ele confirma à loja que a recebeu, como o Google e a Apple exigem. O Callbloom não envia mais nada sobre a compra e, no celular, guarda só se o Premium é seu.</p>
 
-<h2>O backup do seu celular</h2>
-<p>O celular pode fazer backup dos dados dos apps, para não perdê-los quando você troca de celular. O Callbloom permite isso, então o seu backup pode incluir as pessoas, conversas, respostas e configurações que ele guarda. O desenvolvedor do Callbloom não consegue lê-lo. Quando você apaga algo no Callbloom, o próximo backup do celular substitui a cópia antiga. Para onde vai o backup, e quando ele volta, depende do celular:</p>
-<ul>
-<li><strong>Android:</strong> se o backup estiver ativado nas configurações do celular, o Android salva os dados dos apps na sua Conta do Google, onde o Google os guarda de acordo com a política de privacidade do Google. Nas versões recentes do Android, o backup é criptografado com o bloqueio de tela do celular, se você tiver um. O Android restaura os dados do Callbloom quando você configura um celular novo a partir do backup e também quando você reinstala o Callbloom. Você pode desativar o backup nas configurações do celular.</li>
-<li><strong>iPhone:</strong> se o Backup do iCloud estiver ativado, o dispositivo salva os dados dos apps na sua conta do iCloud, onde a Apple os guarda de acordo com a política de privacidade da Apple. A Apple os criptografa e, se você ativou a Proteção Avançada de Dados, só os seus próprios dispositivos conseguem lê-los. Um backup do dispositivo em um computador também inclui os dados do Callbloom. Os dados do Callbloom voltam quando você configura um dispositivo a partir do backup, mas não quando você só reinstala o Callbloom. Você pode tirar o Callbloom do Backup do iCloud: Ajustes → seu nome → iCloud → Armazenamento (ou “Gerenciar Armazenamento da Conta”) → Backups → seu dispositivo, e desative o Callbloom.</li>
-</ul>
-
 <h2>Como apagar seus dados</h2>
 <ul>
 <li><strong>Configurações → Apagar tudo</strong> apaga todas as pessoas que você adicionou, as conversas e respostas e as suas configurações, e cancela todos os lembretes. Você digita uma palavra para confirmar, porque não dá para desfazer. Depois disso, o Callbloom fica como logo depois de instalado. O Premium continua seu: ele pertence à sua Conta do Google ou Conta Apple, e o app confere isso com a loja. O identificador aleatório enviado na verificação de nova versão não muda com isso.</li>
@@ -112,12 +100,7 @@
 <li><strong>iPhone:</strong> escolha Apagar App, e não Desinstalar App. Desinstalar um app, o que o dispositivo também pode fazer sozinho com apps que você não usa, libera espaço mas mantém os dados do app.</li>
 </ul>
 </li>
-<li><strong>O backup do celular</strong> pode ainda ter uma cópia, até o próximo backup substituí-la. Para removê-la antes:
-<ul>
-<li><strong>Android:</strong> você pode apagar o backup do celular na sua Conta do Google, onde ficam listados os backups dos seus dispositivos. Isso apaga o backup inteiro, não só a parte do Callbloom.</li>
-<li><strong>iPhone:</strong> desativar o Callbloom no Backup do iCloud, como explicado acima, remove os dados dele do iCloud. Um backup em um computador pode ser apagado onde você gerencia os backups do dispositivo.</li>
-</ul>
-</li>
+<li><strong>O backup do celular</strong> pode ainda ter uma cópia até o próximo backup.</li>
 </ul>
 <p>Não tem conta para encerrar nem nada para pedir ao desenvolvedor que apague, porque ele não tem nenhum dado seu. A Expo guarda os registros dos pedidos de atualização de acordo com a política dela e apaga as mensagens de erro depois de três dias.</p>
 
