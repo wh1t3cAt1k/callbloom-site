@@ -4,56 +4,70 @@
  * there. It reads only the text a page shows. Run it with
  * `node scripts/check-typography.ts`.
  */
-import { readdirSync, readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** A way a page's text breaks a rule, and what to put there instead. */
+/** A language's rule: what finds each place that breaks it, and what that place needs. */
 type Rule = {
     readonly loose: RegExp;
-    readonly fix: (found: string) => string;
+    readonly needs: (found: string) => string;
 };
 
 /**
- * Each language's rules, by the folder of its pages. They're the rules the
- * app checks in its own translations (solution/translations-consistency.test.ts
- * in its repository), so keep them in step with it and with the README.
+ * Each language's rule, by the folder of its pages. The regular expressions
+ * are the app's own, from solution/translations-consistency.test.ts in its
+ * repository, so keep them in step with it and with the README.
  */
-const rulesByFolder: Readonly<Record<string, readonly Rule[]>> = {
-    'privacy/ru': [
-        {
-            /** в, к, с, у or о, or во, ко or со, before a space a line can break at: 'в пятницу', 'во вторник'. A line break in the source is such a space too. */
-            loose: /(?<!\p{L})(?:[вксуо]|[вкс]о)(?=[ \t\n\r\f])/giu,
-            fix: (preposition) =>
-                `a no-break space (U+00A0) after ${preposition}`,
+const rulesByFolder: Readonly<Record<string, Rule>> = {
+    'privacy/ru': {
+        /** в, к, с, у or о, or во, ко or со, then a plain space: 'в пятницу', 'во вторник', 'в {time}'. */
+        loose: /(?<!\p{L})(?:[вксуо]|[вкс]о) /giu,
+        needs: (found) => `a no-break space (U+00A0) after ${found.trim()}`,
+    },
+    'privacy/fr': {
+        /** A mark without its no-break space: 'Appeler ?', 'Heure de l’app : …', '« Plus »'. */
+        loose: /(?<!\u202F)[?!;]|(?<!\u00A0):|«(?!\u202F)|(?<!\u202F)»/gu,
+        needs: (mark) => {
+            const space =
+                mark === ':'
+                    ? 'a no-break space (U+00A0)'
+                    : 'a narrow no-break space (U+202F)';
+
+            return `${space} ${mark === '«' ? 'after' : 'before'} ${mark}`;
         },
-    ],
-    'privacy/fr': [
-        {
-            loose: /(?<!\u202F)[?!;]/gu,
-            fix: (mark) => `a narrow no-break space (U+202F) before ${mark}`,
-        },
-        {
-            loose: /(?<!\u00A0):/gu,
-            fix: () => 'a no-break space (U+00A0) before :',
-        },
-        {
-            loose: /«(?!\u202F)/gu,
-            fix: () => 'a narrow no-break space (U+202F) after «',
-        },
-        {
-            loose: /(?<!\u202F)»/gu,
-            fix: () => 'a narrow no-break space (U+202F) before »',
-        },
-    ],
+    },
 };
 
 /**
  * A page's source, part by part: markup it doesn't show (a comment, a script
- * or style with its content, or a tag with its attributes), a character
- * reference such as &amp;, or text.
+ * or style with its content, a doctype, or a tag with its attributes), a
+ * character reference such as &amp;, a run of spaces and line breaks, or
+ * other text.
  */
 const parts =
-    /(?<hidden><!--.*?-->|<(?<raw>script|style)\b.*?<\/\k<raw>\s*>|<[a-z!/?](?:[^"'>]|"[^"]*"|'[^']*')*>)|(?<reference>&(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);)|[^<&]+|[<&]/gisu;
+    /(?<hidden><!--.*?-->|<(?<raw>script|style)\b.*?<\/\k<raw>\s*>|<[!?][^>]*>|<\/?(?<tag>[a-z][a-z\d]*)(?:[^"'>]|"[^"]*"|'[^']*')*>)|(?<reference>&(?:#\d+|#x[\da-f]+|[a-z][a-z\d]*);?)|(?<space>[ \t\n\r\f]+)|[^<& \t\n\r\f]+|[<&]/gisu;
+
+/** Tags that text runs on across, as in <strong>в</strong> пятницу. Any other tag, such as <p>, <li> or <br>, starts a new line or block. */
+const inline = new Set([
+    'a',
+    'abbr',
+    'b',
+    'cite',
+    'code',
+    'em',
+    'i',
+    'kbd',
+    'mark',
+    'q',
+    's',
+    'small',
+    'span',
+    'strong',
+    'sub',
+    'sup',
+    'time',
+    'u',
+]);
 
 /** The named references a page is likely to use. Any other reads as U+FFFD, which no rule looks at. */
 const named: Readonly<Record<string, string>> = {
@@ -63,15 +77,36 @@ const named: Readonly<Record<string, string>> = {
     quot: '"',
     apos: "'",
     nbsp: '\u00A0',
+    NonBreakingSpace: '\u00A0',
 };
 
-/** The character a reference stands for: &#8239;, &#x202F;, or &nbsp;. */
+/** The character a reference stands for: &#8239;, &#x202F;, &nbsp;, or &nbsp without its semicolon. A number past Unicode reads as U+FFFD, as in a browser. */
 const decode = (reference: string) => {
-    const name = reference.slice(1, -1);
+    const name = reference.slice(1).replace(/;$/u, '');
 
-    return name.startsWith('#')
-        ? String.fromCodePoint(Number(name.slice(1).replace(/^x/iu, '0x')))
-        : (named[name] ?? '\uFFFD');
+    if (!name.startsWith('#')) {
+        return named[name] ?? '\uFFFD';
+    }
+
+    const code = Number(name.slice(1).replace(/^x/iu, '0x'));
+
+    return code <= 0x10ffff ? String.fromCodePoint(code) : '\uFFFD';
+};
+
+/** What a part of a page's source shows: nothing for markup, but a space for a tag that starts a new line or block; a space for a run of spaces; a reference's character; or the text itself. */
+const shownBy = (
+    part: string,
+    { hidden, tag, space, reference }: Record<string, string | undefined>,
+) => {
+    if (hidden !== undefined) {
+        return tag === undefined || inline.has(tag.toLowerCase()) ? '' : ' ';
+    }
+
+    if (space !== undefined) {
+        return ' ';
+    }
+
+    return reference === undefined ? part : decode(reference);
 };
 
 /** The text a page shows, where each of its characters is in the source, and the no-break spaces it writes as references. */
@@ -80,14 +115,14 @@ const visibleText = (html: string) => {
     const offsets: number[] = [];
     const spaceReferences: { index: number; reference: string }[] = [];
 
-    for (const { 0: part, index, groups } of html.matchAll(parts)) {
-        const { hidden, reference } = groups ?? {};
+    for (const { 0: part, index, groups = {} } of html.matchAll(parts)) {
+        const { reference } = groups;
+        const shown = shownBy(part, groups);
 
-        if (hidden !== undefined) {
+        /** Like a browser, it shows one space where several come together. */
+        if (shown === ' ' && (text === '' || text.endsWith(' '))) {
             continue;
         }
-
-        const shown = reference === undefined ? part : decode(part);
 
         if (reference !== undefined && /^[\u00A0\u202F]$/u.test(shown)) {
             spaceReferences.push({ index: text.length, reference });
@@ -103,31 +138,29 @@ const visibleText = (html: string) => {
     return { text, offsets, spaceReferences };
 };
 
-/** Up to three words on each side of a problem, on one line: 'данные в резервной копии телефона'. */
+/** Up to three words on each side of a problem: 'данные в резервной копии телефона'. */
 const around = (text: string, start: number, end: number) => {
     const before = /(?:\S+\s+){0,3}\S*$/u.exec(
         text.slice(Math.max(0, start - 80), start),
     )?.[0];
 
-    const after = /^\S*(?:\s+\S+){0,3}/u.exec(text.slice(end, end + 80))?.[0];
+    const after = /^(?:\s*\S+){0,3}/u.exec(text.slice(end, end + 80))?.[0];
 
-    return `${before}${text.slice(start, end)}${after}`
-        .replace(/[ \t\n\r\f]+/gu, ' ')
-        .trim();
+    return `${before}${text.slice(start, end)}${after}`;
 };
 
+const root = join(import.meta.dirname, '..');
+
 /** Each problem in one page, as 'privacy/ru/index.html:34:27: “Действует с 6 декабря” needs a no-break space (U+00A0) after с'. */
-const problemsIn = (root: string, path: string, rules: readonly Rule[]) => {
+const problemsIn = (path: string, { loose, needs }: Rule) => {
     const html = readFileSync(join(root, path), 'utf8');
     const { text, offsets, spaceReferences } = visibleText(html);
 
-    const broken = rules.values().flatMap(({ loose, fix }) =>
-        text.matchAll(loose).map(({ 0: found, index }) => ({
-            index,
-            length: found.length,
-            fix: fix(found),
-        })),
-    );
+    const broken = text.matchAll(loose).map(({ 0: found, index }) => ({
+        index,
+        length: found.length,
+        fix: needs(found),
+    }));
 
     const referenced = spaceReferences.values().map(({ index, reference }) => ({
         index,
@@ -137,6 +170,7 @@ const problemsIn = (root: string, path: string, rules: readonly Rule[]) => {
 
     return [...broken, ...referenced]
         .sort((one, other) => one.index - other.index)
+        .values()
         .map(({ index, length, fix }) => {
             const offset = offsets[index];
             const line = html.slice(0, offset).split('\n').length;
@@ -147,15 +181,12 @@ const problemsIn = (root: string, path: string, rules: readonly Rule[]) => {
         });
 };
 
-const root = join(import.meta.dirname, '..');
-
 const problems = Object.entries(rulesByFolder)
     .values()
-    .flatMap(([folder, rules]) =>
-        readdirSync(join(root, folder), { recursive: true })
+    .flatMap(([folder, rule]) =>
+        globSync(`${folder}/**/*.html`, { cwd: root })
             .values()
-            .filter((file) => file.endsWith('.html'))
-            .flatMap((file) => problemsIn(root, join(folder, file), rules)),
+            .flatMap((path) => problemsIn(path, rule)),
     )
     .toArray();
 
