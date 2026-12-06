@@ -30,10 +30,9 @@ redirect here.
 The contact address on every policy page is support@callbloom.app, which
 forwards to the developer.
 
-In Play Console, the English address goes in App content → Privacy policy,
-and the Data safety form must match the policy. App Store Connect needs the
-same address and its own answers, which the app's repository gives in
-`docs/releasing.md`.
+In Play Console, the English address goes in App content → Privacy policy.
+App Store Connect needs it too, and both stores' privacy answers must match
+the policy: the app's `docs/releasing.md` covers them.
 
 ## Changing the policy
 
@@ -58,8 +57,9 @@ and App Store Connect's App Privacy answers with it.
 
 ## What the policy promises, and the code behind it
 
-The app's repository lists them in `docs/releasing.md`: each promise the
-policy makes on each phone, the code or setting that keeps it true, and
-the build choices the policy assumes. They live there so that a change to
-the app and the promise it touches are reviewed together. A change to the
-policy goes with a change to that list.
+The app's repository, wh1t3cAt1k/callbloom, lists them in
+`docs/releasing.md`: each promise the policy makes on each phone, the code
+or setting that keeps it true, and the build choices the policy assumes.
+They live there so that a change to the app and the promise it touches are
+reviewed together. When a change here alters a promise, change that list
+too, in a pull request there.
