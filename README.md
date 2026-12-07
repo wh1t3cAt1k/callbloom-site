@@ -27,8 +27,10 @@ points callbloom.app and www at GitHub Pages without Cloudflare's proxy, so
 GitHub issues and renews the HTTPS certificate. The old github.io addresses
 redirect here.
 
-The contact address on every policy page is support@callbloom.app, which
-forwards to the developer.
+The contact address on the landing page and every policy page is
+support@callbloom.app, which forwards to the developer. The landing page
+is the App Store's support URL, which must give an easy way to get in
+touch ([App Review Guidelines 1.5](https://developer.apple.com/app-store/review/guidelines/#developer-information)).
 
 In Play Console, the English address goes in App content → Privacy policy,
 and the Data safety form must match the policy. App Store Connect needs the
