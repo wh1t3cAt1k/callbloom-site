@@ -44,12 +44,13 @@ and App Store Connect's App Privacy answers with it.
 - Change all six pages, so every language says the same thing.
 - Put the new date in each page's effective date line.
 - Russian pages keep the app's typography: a no-break space after the
-  one-letter prepositions (в, к, с, у, о) and after во, ко and со. French
+  one-letter prepositions (в, к, с, у, о) and after во, ко, and со. French
   pages put a narrow no-break space before ? ! ; and inside « », and a
   no-break space before :. These are the rules the app's
   `solution/translations-consistency.test.ts` checks. Write the characters
   themselves (U+00A0 and U+202F), as the app's translations do, not
-  entities.
+  entities. A check enforces these rules: `node scripts/check-typography.ts`
+  lists anything to fix.
 - Leave the phone's backup to Google and Apple (owner, 2026-12-06): they
   make it, under the person's own account and their own policies, and the
   developer never receives it. Mention it only where a promise would
