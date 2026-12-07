@@ -14,11 +14,17 @@ CSS, with no build step and no trackers, published with GitHub Pages.
 | Portuguese (Portugal)   | https://callbloom.app/privacy/pt-pt/ |
 | Portuguese (Brazil)     | https://callbloom.app/privacy/pt-br/ |
 
-The app's Settings opens the policy in the app's language, at these
-addresses (`src/settings-screen/privacy-policy-link.ts` in the app's
-repository, wh1t3cAt1k/callbloom). So the folder names must not change,
-and a new app language needs its own folder here before the app ships
-it.
+The app's Settings has a Privacy policy link that opens the page in the
+app's language (`src/settings-screen/privacy-policy-link.ts` in
+wh1t3cAt1k/callbloom). Every installed copy of the app has these
+addresses built in, so:
+
+- **Don't rename or move a language's folder.** If `privacy/pt-br/` became
+  `privacy/br/`, Privacy policy in the Brazilian Portuguese app would open
+  a missing page, and stay broken on phones that haven't updated.
+- **Publish a new language's folder first.** Add and publish its page here
+  before an app version in that language ships, or its link opens a
+  missing page.
 
 ## Publishing
 
